@@ -1,0 +1,37 @@
+NetSage AI - Deterministic Rule Checker
+========================================
+
+Test 1: Duplicate IP
+Status: FAIL
+Evidence: Duplicate IP address detected: ['192.168.1.10']
+
+Test 2: Wrong Subnet Mask
+Status: FAIL
+Evidence: IP 192.168.1.20 has subnet mask 255.255.0.0,
+but expected 255.255.255.0.
+
+Test 3: Gateway Mismatch
+Status: FAIL
+Evidence: Client gateway is 192.168.2.1,
+but expected gateway is 192.168.1.1.
+
+Test 4: Interface Down
+Status: FAIL
+Evidence: Interface is administratively down.
+
+Test 5: Missing VLAN
+Status: FAIL
+Evidence: VLAN 30 was not found in VLAN configuration.
+
+Test 6: Missing Route
+Status: FAIL
+Evidence: No route found for destination 10.0.30.0.
+
+Summary
+-------
+Total checks: 6
+Passed: 0
+Failed: 6
+
+All six intentional fault conditions were successfully
+detected by the deterministic rule checker.

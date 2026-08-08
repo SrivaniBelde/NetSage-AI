@@ -1,0 +1,6 @@
+Case_ID,AI_Response,Human_Correction,Why_AI_Was_Corrected,Final_Decision
+21,Initial AI diagnosis required additional verification.,Default Route Missing,Human reviewer checked the evidence (show ip route) and determined that Default Route Missing was the correct diagnosis.,Edited and approved by human reviewer.
+22,Initial AI diagnosis required additional verification.,Duplex Mismatch,Human reviewer checked the evidence (show interfaces) and determined that Duplex Mismatch was the correct diagnosis.,Edited and approved by human reviewer.
+23,Initial AI diagnosis required additional verification.,SSH Disabled,Human reviewer checked the evidence (show line vty) and determined that SSH Disabled was the correct diagnosis.,Edited and approved by human reviewer.
+24,Initial AI diagnosis required additional verification.,ACL Blocking FTP,Human reviewer checked the evidence (show access-lists) and determined that ACL Blocking FTP was the correct diagnosis.,Edited and approved by human reviewer.
+25,Initial AI diagnosis required additional verification.,Gateway Mismatch,Human reviewer checked the evidence (ipconfig /all) and determined that Gateway Mismatch was the correct diagnosis.,Edited and approved by human reviewer.

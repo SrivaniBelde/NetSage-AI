@@ -1,0 +1,502 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>NetSage AI - Human Review</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #1f2937;
+        }
+
+        nav {
+            background: #111827;
+            padding: 18px 40px;
+            color: white;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 25px;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #6b7280;
+        }
+
+        .review-card {
+            background: white;
+            margin-bottom: 30px;
+            padding: 30px;
+            border-radius: 12px;
+
+            box-shadow:
+                0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .case-title {
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .field {
+            margin: 16px 0;
+        }
+
+        .label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        .value {
+            background: #f9fafb;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .evidence {
+            font-family: monospace;
+        }
+
+        .command {
+            background: #111827;
+            color: white;
+            font-family: monospace;
+        }
+
+        .review-section {
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 2px solid #e5e7eb;
+        }
+
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 13px 25px;
+            border: none;
+            border-radius: 7px;
+            background: #111827;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #374151;
+        }
+
+        .human-warning {
+            background: #fff7ed;
+            border-left: 5px solid #f97316;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        .empty {
+            background: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     NAVIGATION
+===================================================== -->
+
+<nav>
+
+    <div class="logo">
+        🌐 NetSage AI
+    </div>
+
+    <div>
+
+        <a href="/">
+            Home
+        </a>
+
+        <a href="/history">
+            Dataset
+        </a>
+
+        <a href="/review">
+            Human Review
+        </a>
+
+        <a href="/logs">
+            Logs
+        </a>
+
+    </div>
+
+</nav>
+
+
+<!-- =====================================================
+     MAIN
+===================================================== -->
+
+<div class="container">
+
+
+    <div class="header">
+
+        <h1>
+            👨‍💻 Human Review
+        </h1>
+
+        <p>
+            Every AI diagnosis must be reviewed by a human
+            before the suggested fix is accepted.
+        </p>
+
+    </div>
+
+
+    <div class="human-warning">
+
+        <strong>
+            ⚠ Human Oversight Required
+        </strong>
+
+        <p>
+            Review the AI diagnosis and supporting evidence.
+            You may accept, edit, or reject the diagnosis.
+        </p>
+
+    </div>
+
+
+    <!-- =================================================
+         AI RESULTS
+    ================================================== -->
+
+    {% if ai_results %}
+
+        {% for result in ai_results %}
+
+        <div class="review-card">
+
+
+            <div class="case-title">
+
+                <h2>
+                    Case {{ result["Case_ID"] }}
+                </h2>
+
+            </div>
+
+
+            <!-- ROOT CAUSE -->
+
+            <div class="field">
+
+                <span class="label">
+                    AI Root Cause
+                </span>
+
+                <div class="value">
+
+                    {{ result["AI_Root_Cause"] }}
+
+                </div>
+
+            </div>
+
+
+            <!-- CONFIDENCE -->
+
+            <div class="field">
+
+                <span class="label">
+                    Confidence
+                </span>
+
+                <div class="value">
+
+                    {{ result["Confidence"] }}
+
+                </div>
+
+            </div>
+
+
+            <!-- EVIDENCE -->
+
+            <div class="field">
+
+                <span class="label">
+                    Evidence
+                </span>
+
+                <div class="value evidence">
+
+                    {{ result["Evidence"] }}
+
+                </div>
+
+            </div>
+
+
+            <!-- NEXT COMMAND -->
+
+            <div class="field">
+
+                <span class="label">
+                    Next Command
+                </span>
+
+                <div class="value command">
+
+                    {{ result["Next_Command"] }}
+
+                </div>
+
+            </div>
+
+
+            <!-- FIX -->
+
+            <div class="field">
+
+                <span class="label">
+                    Suggested Fix
+                </span>
+
+                <div class="value">
+
+                    {{ result["Fix_Steps"] }}
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 HUMAN REVIEW FORM
+            ================================================== -->
+
+            <div class="review-section">
+
+                <h3>
+                    Human Decision
+                </h3>
+
+
+                <form
+                    method="POST"
+                    action="/submit_review"
+                >
+
+
+                    <!-- Hidden Case ID -->
+
+                    <input
+                        type="hidden"
+                        name="case_id"
+                        value="{{ result['Case_ID'] }}"
+                    >
+
+
+                    <!-- Hidden AI Diagnosis -->
+
+                    <input
+                        type="hidden"
+                        name="ai_diagnosis"
+                        value="{{ result['AI_Root_Cause'] }}"
+                    >
+
+
+                    <!-- REVIEW STATUS -->
+
+                    <div class="field">
+
+                        <label
+                            class="label"
+                            for="review_status_{{ result['Case_ID'] }}"
+                        >
+                            Review Decision
+                        </label>
+
+                        <select
+                            id="review_status_{{ result['Case_ID'] }}"
+                            name="review_status"
+                            required
+                        >
+
+                            <option value="">
+                                Select decision
+                            </option>
+
+                            <option value="Accepted">
+                                Accepted
+                            </option>
+
+                            <option value="Edited">
+                                Edited
+                            </option>
+
+                            <option value="Rejected">
+                                Rejected
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- HUMAN CORRECTION -->
+
+                    <div class="field">
+
+                        <label class="label">
+                            Human Correction
+                        </label>
+
+                        <textarea
+                            name="human_correction"
+                            placeholder="If the AI diagnosis is incorrect, enter the corrected diagnosis here."
+                        ></textarea>
+
+                    </div>
+
+
+                    <!-- REVIEWER REASON -->
+
+                    <div class="field">
+
+                        <label class="label">
+                            Reviewer Reason
+                        </label>
+
+                        <textarea
+                            name="reviewer_reason"
+                            placeholder="Explain why the diagnosis was accepted, edited, or rejected."
+                            required
+                        ></textarea>
+
+                    </div>
+
+
+                    <button type="submit">
+
+                        ✅ Submit Human Review
+
+                    </button>
+
+
+                </form>
+
+            </div>
+
+
+        </div>
+
+        {% endfor %}
+
+
+    {% else %}
+
+
+        <!-- =================================================
+             NO RESULTS
+        ================================================== -->
+
+        <div class="empty">
+
+            <h2>
+                No AI Results Available
+            </h2>
+
+            <p>
+                Run a network diagnosis first.
+                Then return to this page to review it.
+            </p>
+
+            <a href="/">
+                ← Return to Diagnosis
+            </a>
+
+        </div>
+
+
+    {% endif %}
+
+
+</div>
+
+
+</body>
+
+</html>
+```

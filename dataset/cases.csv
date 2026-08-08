@@ -1,0 +1,31 @@
+Case_ID,Symptom,Show_Output,Expected_Fault,OSI_Layer,Concept,Severity
+1,PC not getting IP Address,show ip dhcp binding empty,DHCP Server Down,Layer 7,DHCP,High
+2,PC gets IP but cannot ping Gateway,show ip interface brief,Gateway Misconfigured,Layer 3,Gateway,High
+3,PC cannot reach Server in another VLAN,show ip route,Missing Inter-VLAN Routing,Layer 3,Routing,High
+4,DNS name not resolving,show hosts,DNS Server Misconfigured,Layer 7,DNS,Medium
+5,Internet not accessible from LAN,show ip nat translations,NAT Misconfiguration,Layer 3,NAT,High
+6,Only one VLAN has connectivity,show vlan brief,Wrong VLAN Assignment,Layer 2,VLAN,High
+7,Host cannot communicate after switch change,show interfaces trunk,Trunk Port Down,Layer 2,Trunk,High
+8,Specific users cannot access Server,show access-lists,ACL Blocking Traffic,Layer 3,ACL,High
+9,Ping fails due to duplicate IP,show arp,Duplicate IP Address,Layer 3,IP Addressing,Medium
+10,PC in VLAN20 cannot access VLAN30,show ip route,Static Route Missing,Layer 3,Routing,High
+11,Wireless clients disconnected,show wireless summary,SSID Misconfiguration,Layer 2,Wireless,Medium
+12,PC receives APIPA Address,ipconfig,DHCP Failure,Layer 7,DHCP,High
+13,Port LED Off,show interfaces,Interface Administratively Down,Layer 1,Interface,High
+14,Wrong Subnet Communication,show running-config,Incorrect Subnet Mask,Layer 3,Subnet,Medium
+15,High Packet Loss,ping statistics,Faulty Cable,Layer 1,Cabling,Medium
+16,Users cannot browse websites,show hosts,DNS Resolution Failure,Layer 7,DNS,Medium
+17,Server unreachable externally,show ip nat statistics,NAT ACL Error,Layer 3,NAT,High
+18,Guest WiFi accessing Internal Network,show access-lists,ACL Missing,Layer 3,Security,High
+19,Switch Ports Blocking,show spanning-tree,STP Blocking Port,Layer 2,STP,Medium
+20,Voice VLAN not working,show vlan brief,Voice VLAN Missing,Layer 2,VLAN,Medium
+21,Router cannot reach ISP,show ip route,Default Route Missing,Layer 3,Routing,High
+22,Interface Flapping,show interfaces,Duplex Mismatch,Layer 1,Interface,Medium
+23,Cannot SSH into Router,show line vty,SSH Disabled,Layer 7,SSH,Medium
+24,FTP Server unreachable,show access-lists,ACL Blocking FTP,Layer 3,ACL,Medium
+25,Wrong Gateway on Clients,ipconfig /all,Gateway Mismatch,Layer 3,Gateway,High
+26,Multiple devices losing connectivity,show interfaces status,Switch Port Failure,Layer 2,Switching,High
+27,PC cannot ping by hostname,nslookup,DNS Failure,Layer 7,DNS,Medium
+28,Static Route not forwarding traffic,show ip route,Wrong Next Hop,Layer 3,Routing,High
+29,Port Security Error,show port-security,Port Security Violation,Layer 2,Security,Medium
+30,Network completely unreachable,show running-config,Multiple Configuration Errors,Layer 3,Troubleshooting,Critical

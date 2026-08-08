@@ -1,0 +1,11 @@
+Case_ID,Symptom,AI_Prediction,Human_Review,Status,Reason
+1,PC not getting IP,DNS Issue,DHCP Server Down,Edited,AI ignored DHCP evidence
+2,Gateway unreachable,ACL Issue,Gateway Misconfigured,Edited,Routing check corrected diagnosis
+3,Cannot reach VLAN30 Server,ACL Issue,Inter-VLAN Routing Missing,Edited,Routing table proved issue
+4,DNS not resolving,DNS Failure,DNS Failure,Accepted,AI diagnosis correct
+5,Internet not working,NAT Error,NAT Error,Accepted,Correct prediction
+6,Wrong VLAN Assignment,Switch Failure,Wrong VLAN Assignment,Edited,Human identified VLAN mismatch
+7,Trunk Port Down,Trunk Failure,Trunk Failure,Accepted,Correct
+8,ACL blocking traffic,Gateway Issue,ACL Blocking Traffic,Edited,ACL entries confirmed
+9,Duplicate IP,Duplicate IP,Duplicate IP,Accepted,Correct
+10,Wireless disconnected,DHCP Issue,SSID Misconfiguration,Edited,Wireless configuration reviewed

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>Dataset History</title>
+
+<link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+
+</head>
+
+<body>
+
+<div class="navbar">
+
+<div class="logo">
+
+🌐 NetSage AI
+
+</div>
+
+<div class="menu">
+
+<a href="/">Home</a>
+
+<a href="/history">Dataset</a>
+
+<a href="/review">Human Review</a>
+
+</div>
+
+</div>
+
+<div class="container">
+
+<h1>Network Troubleshooting Dataset</h1>
+
+<p>
+
+The following table contains all troubleshooting cases used by NetSage AI.
+
+</p>
+
+<div class="card">
+
+{{ table|safe }}
+
+</div>
+
+</div>
+
+<footer>
+
+NetSage AI © 2026
+
+</footer>
+
+</body>
+
+</html>

@@ -1,0 +1,4 @@
+sample_input.json{
+    "symptom": "PC gets IP but cannot reach server in VLAN30",
+    "show_output": "show ip route\nshow interfaces trunk\nshow access-lists"
+}

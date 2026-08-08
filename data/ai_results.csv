@@ -1,0 +1,2 @@
+Case_ID,Symptom,AI_Root_Cause,Confidence,Evidence,Next_Command,Fix_Steps,OSI_Layer,Concept,Severity,Date
+3,PC cannot reach Server in another VLAN,Missing Inter-VLAN Routing,High,show ip route,show ip route,"Investigate the likely fault: Missing Inter-VLAN Routing. Run show ip route, verify the configuration, apply the appropriate correction, and retest connectivity.",Layer 3,Routing,High,08-08-2026 15:02
