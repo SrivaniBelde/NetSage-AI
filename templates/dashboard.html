@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>NetSage AI Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        .dashboard-container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 30px auto;
+        }
+
+        .dashboard-title {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .card {
+            padding: 25px;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .card h2 {
+            margin: 0;
+            font-size: 32px;
+        }
+
+        .card p {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        canvas {
+            max-height: 400px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <h1 class="dashboard-title">
+        📊 NetSage AI Dashboard
+    </h1>
+
+    <div class="cards">
+
+        <div class="card">
+            <h2>30+</h2>
+            <p>Network Cases</p>
+        </div>
+
+        <div class="card">
+            <h2>8+</h2>
+            <p>Issue Types</p>
+        </div>
+
+        <div class="card">
+            <h2>AI</h2>
+            <p>Diagnosis Engine</p>
+        </div>
+
+        <div class="card">
+            <h2>Human</h2>
+            <p>Review Required</p>
+        </div>
+
+    </div>
+
+    <div class="chart-container">
+
+        <h2>Network Issue Categories</h2>
+
+        <canvas id="issueChart"></canvas>
+
+    </div>
+
+    <div class="chart-container">
+
+        <h2>AI vs Human Review</h2>
+
+        <canvas id="reviewChart"></canvas>
+
+    </div>
+
+</div>
+
+<script>
+
+    const issueCtx =
+        document.getElementById("issueChart");
+
+    new Chart(issueCtx, {
+
+        type: "bar",
+
+        data: {
+
+            labels: [
+                "VLAN",
+                "Routing",
+                "DHCP",
+                "DNS",
+                "NAT",
+                "ACL",
+                "Wireless",
+                "Gateway"
+            ],
+
+            datasets: [{
+
+                label: "Troubleshooting Cases",
+
+                data: [
+                    4,
+                    4,
+                    5,
+                    3,
+                    3,
+                    4,
+                    4,
+                    3
+                ]
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            scales: {
+
+                y: {
+                    beginAtZero: true
+                }
+
+            }
+
+        }
+
+    });
+
+
+    const reviewCtx =
+        document.getElementById("reviewChart");
+
+    new Chart(reviewCtx, {
+
+        type: "doughnut",
+
+        data: {
+
+            labels: [
+                "Accepted",
+                "Edited",
+                "Rejected"
+            ],
+
+            datasets: [{
+
+                label: "Human Review",
+
+                data: [
+                    60,
+                    25,
+                    15
+                ]
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>
