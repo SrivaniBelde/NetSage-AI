@@ -7,9 +7,7 @@ from datetime import datetime
 from checker.rule_checker import rule_check
 from utils.diagnosis_engine import DiagnosisEngine
 
-
 app = Flask(__name__)
-
 
 # ============================================================
 # FILE PATHS
@@ -21,7 +19,6 @@ HUMAN_REVIEW_PATH = "data/human_review.csv"
 RESPONSIBLE_AI_PATH = "responsible_ai/responsible_ai_log.csv"
 HISTORY_PATH = "reports/diagnosis_history.csv"
 
-
 # ============================================================
 # CREATE REQUIRED FOLDERS
 # ============================================================
@@ -29,7 +26,6 @@ HISTORY_PATH = "reports/diagnosis_history.csv"
 os.makedirs("data", exist_ok=True)
 os.makedirs("reports", exist_ok=True)
 os.makedirs("responsible_ai", exist_ok=True)
-
 
 # ============================================================
 # CREATE HUMAN REVIEW FILE
@@ -55,7 +51,6 @@ if not os.path.exists(HUMAN_REVIEW_PATH):
             "Date"
         ])
 
-
 # ============================================================
 # CREATE DIAGNOSIS HISTORY FILE
 # ============================================================
@@ -80,13 +75,11 @@ if not os.path.exists(HISTORY_PATH):
             "Reviewer"
         ])
 
-
 # ============================================================
 # LOAD DIAGNOSIS ENGINE
 # ============================================================
 
 engine = DiagnosisEngine(DATASET_PATH)
-
 
 # ============================================================
 # HOME PAGE
@@ -230,7 +223,7 @@ def home():
 
 
 # ============================================================
-# DATASET PAGE
+# DATASET / HISTORY PAGE
 # ============================================================
 
 @app.route("/history")
@@ -238,9 +231,12 @@ def history():
 
     if os.path.exists(DATASET_PATH):
 
-        df = pd.read_csv(
-            DATASET_PATH
-        )
+        try:
+            df = pd.read_csv(
+                DATASET_PATH
+            )
+        except Exception:
+            df = pd.DataFrame()
 
     else:
 
@@ -264,9 +260,12 @@ def review():
 
     if os.path.exists(AI_RESULTS_PATH):
 
-        df = pd.read_csv(
-            AI_RESULTS_PATH
-        )
+        try:
+            df = pd.read_csv(
+                AI_RESULTS_PATH
+            )
+        except Exception:
+            df = pd.DataFrame()
 
     else:
 
@@ -359,15 +358,61 @@ def submit_review():
 @app.route("/logs")
 def logs():
 
-    if os.path.exists(HISTORY_PATH):
+    # Always make sure the history file exists
+    if not os.path.exists(HISTORY_PATH):
+
+        with open(
+            HISTORY_PATH,
+            "w",
+            newline="",
+            encoding="utf-8"
+        ) as file:
+
+            writer = csv.writer(file)
+
+            writer.writerow([
+                "Case_ID",
+                "Date",
+                "Symptom",
+                "Prediction",
+                "Confidence",
+                "Reviewer"
+            ])
+
+    # Read history safely
+    try:
 
         df = pd.read_csv(
             HISTORY_PATH
         )
 
-    else:
+    except pd.errors.ParserError:
 
-        df = pd.DataFrame()
+        # If an old malformed CSV exists,
+        # show an empty history instead of crashing.
+        df = pd.DataFrame(
+            columns=[
+                "Case_ID",
+                "Date",
+                "Symptom",
+                "Prediction",
+                "Confidence",
+                "Reviewer"
+            ]
+        )
+
+    except Exception:
+
+        df = pd.DataFrame(
+            columns=[
+                "Case_ID",
+                "Date",
+                "Symptom",
+                "Prediction",
+                "Confidence",
+                "Reviewer"
+            ]
+        )
 
     return render_template(
         "history.html",
@@ -379,13 +424,32 @@ def logs():
 
 
 # ============================================================
+# DASHBOARD
+# ============================================================
+
+@app.route("/dashboard")
+def dashboard():
+
+    return render_template(
+        "dashboard.html"
+    )
+
+
+# ============================================================
 # RUN APPLICATION
 # ============================================================
 
 if __name__ == "__main__":
 
+    port = int(
+        os.environ.get(
+            "PORT",
+            5000
+        )
+    )
+
     app.run(
-        host="127.0.0.1",
-        port=5000,
-        debug=True
+        host="0.0.0.0",
+        port=port,
+        debug=False
     )
