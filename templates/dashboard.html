@@ -4,109 +4,150 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>NetSage AI Dashboard</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
+    <title>NetSage AI - Dashboard</title>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
-        .dashboard-container {
-            width: 90%;
-            max-width: 1200px;
-            margin: 30px auto;
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #1f2937;
         }
 
-        .dashboard-title {
-            text-align: center;
-            margin-bottom: 30px;
+        .navbar {
+            background: #111827;
+            color: white;
+            padding: 18px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar h2 {
+            margin: 0;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
         }
 
         .cards {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             gap: 20px;
-            margin-bottom: 35px;
+            margin-bottom: 30px;
         }
 
         .card {
+            background: white;
             padding: 25px;
             border-radius: 12px;
-            background: white;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-            text-align: center;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
         }
 
-        .card h2 {
-            margin: 0;
+        .card h3 {
+            margin-top: 0;
+            color: #374151;
+        }
+
+        .number {
             font-size: 32px;
-        }
-
-        .card p {
-            margin-top: 10px;
             font-weight: bold;
+            color: #2563eb;
         }
 
-        .chart-container {
+        .charts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .chart-box {
             background: white;
             padding: 25px;
-            margin-bottom: 30px;
             border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
         }
 
-        canvas {
-            max-height: 400px;
+        .chart-box h3 {
+            margin-top: 0;
+        }
+
+        @media (max-width: 800px) {
+            .charts {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
 
 <body>
 
-<div class="dashboard-container">
+<div class="navbar">
+    <h2>🛡 NetSage AI</h2>
 
-    <h1 class="dashboard-title">
-        📊 NetSage AI Dashboard
-    </h1>
+    <div>
+        <a href="/">Home</a>
+        <a href="/history">Dataset</a>
+        <a href="/review">Human Review</a>
+        <a href="/logs">Logs</a>
+    </div>
+</div>
+
+<div class="container">
+
+    <h1>Network Diagnosis Dashboard</h1>
+
+    <p>
+        Overview of AI-based network diagnosis, confidence,
+        severity and troubleshooting cases.
+    </p>
 
     <div class="cards">
 
         <div class="card">
-            <h2>30+</h2>
-            <p>Network Cases</p>
+            <h3>Total Diagnoses</h3>
+            <div class="number" id="totalDiagnoses">0</div>
         </div>
 
         <div class="card">
-            <h2>8+</h2>
-            <p>Issue Types</p>
+            <h3>High Confidence</h3>
+            <div class="number" id="highConfidence">0</div>
         </div>
 
         <div class="card">
-            <h2>AI</h2>
-            <p>Diagnosis Engine</p>
+            <h3>High Severity</h3>
+            <div class="number" id="highSeverity">0</div>
         </div>
 
         <div class="card">
-            <h2>Human</h2>
-            <p>Review Required</p>
+            <h3>Pending Reviews</h3>
+            <div class="number" id="pendingReviews">0</div>
         </div>
 
     </div>
 
-    <div class="chart-container">
+    <div class="charts">
 
-        <h2>Network Issue Categories</h2>
+        <div class="chart-box">
+            <h3>Diagnosis Confidence</h3>
+            <canvas id="confidenceChart"></canvas>
+        </div>
 
-        <canvas id="issueChart"></canvas>
-
-    </div>
-
-    <div class="chart-container">
-
-        <h2>AI vs Human Review</h2>
-
-        <canvas id="reviewChart"></canvas>
+        <div class="chart-box">
+            <h3>Severity Distribution</h3>
+            <canvas id="severityChart"></canvas>
+        </div>
 
     </div>
 
@@ -114,98 +155,85 @@
 
 <script>
 
-    const issueCtx =
-        document.getElementById("issueChart");
+async function loadDashboardData() {
 
-    new Chart(issueCtx, {
+    try {
 
-        type: "bar",
+        const response = await fetch("/api/dashboard-data");
 
-        data: {
+        if (!response.ok) {
+            throw new Error("Dashboard API unavailable");
+        }
 
-            labels: [
-                "VLAN",
-                "Routing",
-                "DHCP",
-                "DNS",
-                "NAT",
-                "ACL",
-                "Wireless",
-                "Gateway"
-            ],
+        const data = await response.json();
 
-            datasets: [{
+        document.getElementById("totalDiagnoses").textContent =
+            data.total;
 
-                label: "Troubleshooting Cases",
+        document.getElementById("highConfidence").textContent =
+            data.high_confidence;
 
-                data: [
-                    4,
-                    4,
-                    5,
-                    3,
-                    3,
-                    4,
-                    4,
-                    3
-                ]
+        document.getElementById("highSeverity").textContent =
+            data.high_severity;
 
-            }]
+        document.getElementById("pendingReviews").textContent =
+            data.pending_reviews;
 
-        },
-
-        options: {
-
-            responsive: true,
-
-            scales: {
-
-                y: {
-                    beginAtZero: true
+        new Chart(
+            document.getElementById("confidenceChart"),
+            {
+                type: "doughnut",
+                data: {
+                    labels: ["High", "Medium", "Low"],
+                    datasets: [{
+                        data: [
+                            data.confidence.High,
+                            data.confidence.Medium,
+                            data.confidence.Low
+                        ]
+                    }]
                 }
-
             }
+        );
 
-        }
+        new Chart(
+            document.getElementById("severityChart"),
+            {
+                type: "bar",
+                data: {
+                    labels: ["High", "Medium", "Low"],
+                    datasets: [{
+                        label: "Cases",
+                        data: [
+                            data.severity.High,
+                            data.severity.Medium,
+                            data.severity.Low
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            }
+        );
 
-    });
+    } catch (error) {
 
+        console.error(error);
 
-    const reviewCtx =
-        document.getElementById("reviewChart");
+        document.getElementById("totalDiagnoses").textContent = "0";
+        document.getElementById("highConfidence").textContent = "0";
+        document.getElementById("highSeverity").textContent = "0";
+        document.getElementById("pendingReviews").textContent = "0";
+    }
+}
 
-    new Chart(reviewCtx, {
-
-        type: "doughnut",
-
-        data: {
-
-            labels: [
-                "Accepted",
-                "Edited",
-                "Rejected"
-            ],
-
-            datasets: [{
-
-                label: "Human Review",
-
-                data: [
-                    60,
-                    25,
-                    15
-                ]
-
-            }]
-
-        },
-
-        options: {
-
-            responsive: true
-
-        }
-
-    });
+loadDashboardData();
 
 </script>
 

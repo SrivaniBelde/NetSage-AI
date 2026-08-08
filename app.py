@@ -1,4 +1,5 @@
-from flask import Flask, render_template, request, redirect, url_for
+```python
+from flask import Flask, render_template, request, redirect, url_for, jsonify
 import pandas as pd
 import csv
 import os
@@ -7,7 +8,9 @@ from datetime import datetime
 from checker.rule_checker import rule_check
 from utils.diagnosis_engine import DiagnosisEngine
 
+
 app = Flask(__name__)
+
 
 # ============================================================
 # FILE PATHS
@@ -19,6 +22,7 @@ HUMAN_REVIEW_PATH = "data/human_review.csv"
 RESPONSIBLE_AI_PATH = "responsible_ai/responsible_ai_log.csv"
 HISTORY_PATH = "reports/diagnosis_history.csv"
 
+
 # ============================================================
 # CREATE REQUIRED FOLDERS
 # ============================================================
@@ -26,6 +30,7 @@ HISTORY_PATH = "reports/diagnosis_history.csv"
 os.makedirs("data", exist_ok=True)
 os.makedirs("reports", exist_ok=True)
 os.makedirs("responsible_ai", exist_ok=True)
+
 
 # ============================================================
 # CREATE HUMAN REVIEW FILE
@@ -51,6 +56,7 @@ if not os.path.exists(HUMAN_REVIEW_PATH):
             "Date"
         ])
 
+
 # ============================================================
 # CREATE DIAGNOSIS HISTORY FILE
 # ============================================================
@@ -75,11 +81,13 @@ if not os.path.exists(HISTORY_PATH):
             "Reviewer"
         ])
 
+
 # ============================================================
 # LOAD DIAGNOSIS ENGINE
 # ============================================================
 
 engine = DiagnosisEngine(DATASET_PATH)
+
 
 # ============================================================
 # HOME PAGE
@@ -100,13 +108,22 @@ def home():
 
         if symptom:
 
-            # AI diagnosis
+            # ------------------------------------------------
+            # AI DIAGNOSIS
+            # ------------------------------------------------
+
             result = engine.diagnose(symptom)
 
-            # Rule validation
+            # ------------------------------------------------
+            # RULE-BASED VALIDATION
+            # ------------------------------------------------
+
             rules = rule_check(symptom)
 
-            # Get Case ID
+            # ------------------------------------------------
+            # GET CASE ID
+            # ------------------------------------------------
+
             case_id = result.get(
                 "Case ID",
                 ""
@@ -186,7 +203,7 @@ def home():
                 ])
 
             # ------------------------------------------------
-            # SAVE HISTORY
+            # SAVE DIAGNOSIS HISTORY
             # ------------------------------------------------
 
             with open(
@@ -235,6 +252,7 @@ def history():
             df = pd.read_csv(
                 DATASET_PATH
             )
+
         except Exception:
             df = pd.DataFrame()
 
@@ -264,6 +282,7 @@ def review():
             df = pd.read_csv(
                 AI_RESULTS_PATH
             )
+
         except Exception:
             df = pd.DataFrame()
 
@@ -323,7 +342,7 @@ def submit_review():
     )
 
     # --------------------------------------------------------
-    # Save human review
+    # SAVE HUMAN REVIEW
     # --------------------------------------------------------
 
     with open(
@@ -358,7 +377,10 @@ def submit_review():
 @app.route("/logs")
 def logs():
 
-    # Always make sure the history file exists
+    # --------------------------------------------------------
+    # Make sure history file exists
+    # --------------------------------------------------------
+
     if not os.path.exists(HISTORY_PATH):
 
         with open(
@@ -379,7 +401,10 @@ def logs():
                 "Reviewer"
             ])
 
+    # --------------------------------------------------------
     # Read history safely
+    # --------------------------------------------------------
+
     try:
 
         df = pd.read_csv(
@@ -388,8 +413,9 @@ def logs():
 
     except pd.errors.ParserError:
 
-        # If an old malformed CSV exists,
-        # show an empty history instead of crashing.
+        # Existing malformed CSV should
+        # not crash the application.
+
         df = pd.DataFrame(
             columns=[
                 "Case_ID",
@@ -436,6 +462,131 @@ def dashboard():
 
 
 # ============================================================
+# DASHBOARD DATA API
+# ============================================================
+
+@app.route("/api/dashboard-data")
+def dashboard_data():
+
+    total = 0
+    high_confidence = 0
+    high_severity = 0
+    pending_reviews = 0
+
+    confidence = {
+        "High": 0,
+        "Medium": 0,
+        "Low": 0
+    }
+
+    severity = {
+        "High": 0,
+        "Medium": 0,
+        "Low": 0
+    }
+
+    # --------------------------------------------------------
+    # READ AI RESULTS
+    # --------------------------------------------------------
+
+    if os.path.exists(AI_RESULTS_PATH):
+
+        try:
+
+            df = pd.read_csv(
+                AI_RESULTS_PATH
+            )
+
+            total = len(df)
+
+            # ------------------------------------------------
+            # CONFIDENCE
+            # ------------------------------------------------
+
+            if "Confidence" in df.columns:
+
+                for value in df["Confidence"].fillna(""):
+
+                    value = str(
+                        value
+                    ).strip().title()
+
+                    if value in confidence:
+
+                        confidence[value] += 1
+
+                high_confidence = confidence["High"]
+
+            # ------------------------------------------------
+            # SEVERITY
+            # ------------------------------------------------
+
+            if "Severity" in df.columns:
+
+                for value in df["Severity"].fillna(""):
+
+                    value = str(
+                        value
+                    ).strip().title()
+
+                    if value in severity:
+
+                        severity[value] += 1
+
+                high_severity = severity["High"]
+
+        except Exception:
+
+            pass
+
+    # --------------------------------------------------------
+    # READ HUMAN REVIEWS
+    # --------------------------------------------------------
+
+    if os.path.exists(HUMAN_REVIEW_PATH):
+
+        try:
+
+            review_df = pd.read_csv(
+                HUMAN_REVIEW_PATH
+            )
+
+            if "Review_Status" in review_df.columns:
+
+                for status in review_df[
+                    "Review_Status"
+                ].fillna(""):
+
+                    status = str(
+                        status
+                    ).strip().lower()
+
+                    if status in [
+                        "pending",
+                        ""
+                    ]:
+
+                        pending_reviews += 1
+
+        except Exception:
+
+            pass
+
+    # --------------------------------------------------------
+    # RETURN DASHBOARD DATA
+    # --------------------------------------------------------
+
+    return jsonify({
+        "total": total,
+        "high_confidence": high_confidence,
+        "high_severity": high_severity,
+        "pending_reviews": pending_reviews,
+        "confidence": confidence,
+        "severity": severity
+    })
+
+
+# ============================================================
 # RUN APPLICATION
 # ============================================================
 
@@ -453,3 +604,4 @@ if __name__ == "__main__":
         port=port,
         debug=False
     )
+```
